@@ -37,7 +37,7 @@ npm run tauri dev   # the desktop app (needs Rust and the Tauri prerequisites)
 ## Build the Windows app
 
 Push to GitHub and the **Build** workflow produces Windows x64 and ARM64 builds, each with a
-portable `floorplanner.exe` and an installer. Download them from the workflow run's artifacts.
+portable `Floorplanner-portable-<arch>.exe` (just run it) and an installer (`Floorplanner_<version>_<arch>-setup.exe`). Download them from the workflow run's artifacts.
 Pushing a tag such as `v0.1.0` also attaches them to a GitHub release.
 
 To build locally on Windows:
