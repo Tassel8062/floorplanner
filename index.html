@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Floorplanner</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="group" id="file-group">
+        <button data-act="new" title="New (Ctrl+N)">New</button>
+        <button data-act="open" title="Open (Ctrl+O)">Open</button>
+        <button data-act="save" title="Save (Ctrl+S)">Save</button>
+        <button data-act="saveas" title="Save as (Ctrl+Shift+S)">Save as</button>
+      </div>
+      <div class="group" id="tool-group">
+        <button data-tool="select" title="Select and move (V)">Select <kbd>V</kbd></button>
+        <button data-tool="wall" title="Draw walls (W)">Wall <kbd>W</kbd></button>
+        <button data-tool="door" title="Place doors (D)">Door <kbd>D</kbd></button>
+        <button data-tool="window" title="Place windows (N)">Window <kbd>N</kbd></button>
+      </div>
+      <div class="group">
+        <button data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
+        <button data-act="redo" title="Redo (Ctrl+Y)">Redo</button>
+      </div>
+      <div class="group">
+        <button data-act="fit" title="Fit plan to window (Home)">Fit</button>
+        <button data-act="dims" class="toggle" title="Show wall lengths (L)">Lengths</button>
+        <button data-act="snap" class="toggle" title="Snap to grid and walls (G)">Snap</button>
+      </div>
+      <div id="docname"></div>
+    </header>
+    <main>
+      <aside id="palette">
+        <input id="search" type="search" placeholder="Search furniture" />
+        <div id="library"></div>
+        <details id="custom">
+          <summary>Custom item</summary>
+          <div class="form">
+            <label>Name <input id="cu-name" type="text" value="My item" /></label>
+            <label>Width (cm) <input id="cu-w" type="number" min="1" value="100" /></label>
+            <label>Depth (cm) <input id="cu-d" type="number" min="1" value="60" /></label>
+            <button id="cu-add">Place it</button>
+          </div>
+        </details>
+      </aside>
+      <section id="stage">
+        <canvas id="canvas"></canvas>
+        <div id="empty">
+          <h2>Start your floorplan</h2>
+          <p>Pick <b>Wall</b>, click to place corners, and type a length (for example <code>3.8m</code> or <code>380</code>) then press Enter for exact sizes. Press Esc to stop.</p>
+          <button id="demo">Load an example room</button>
+        </div>
+      </section>
+      <aside id="props"></aside>
+    </main>
+    <footer id="status"><span id="hint"></span><span id="coords"></span></footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
