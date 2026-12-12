@@ -1,9 +1,27 @@
 import { dist, rectCorners, wallCorners, overlapDepth, closestOnSegment } from './geometry.js';
+import { heightFor } from './library.js';
 
 export const SNAP_JOIN = 1; // endpoints closer than this (cm) count as joined
 
+export const DEFAULT_LEVEL_HEIGHT = 250;
+
+// Inactive levels keep their data in levels[i].data; the active level's data lives in
+// doc.walls / openings / items / rooms / dims so the editor works on one level at a time.
+export function ensureStructure(d) {
+  if (!Array.isArray(d.rooms)) d.rooms = [];
+  if (!Array.isArray(d.dims)) d.dims = [];
+  if (!Array.isArray(d.levels) || !d.levels.length) {
+    d.levels = [{ name: 'Ground floor', height: DEFAULT_LEVEL_HEIGHT, ceiling: true, data: null }];
+    d.level = 0;
+  }
+  if (!(d.level >= 0 && d.level < d.levels.length)) d.level = 0;
+  if (!d.roof) d.roof = { on: false, pitch: 30, overhang: 30 };
+  d.version = 2;
+  return d;
+}
+
 export function createDoc() {
-  return { version: 1, name: 'Untitled', walls: [], openings: [], items: [], nextId: 1 };
+  return ensureStructure({ name: 'Untitled', walls: [], openings: [], items: [], nextId: 1 });
 }
 
 export function newId(doc) {
@@ -21,10 +39,13 @@ export function addWall(doc, a, b, t = 12) {
 }
 
 export function addItem(doc, spec, x, y) {
+  const dflt = heightFor(spec.name, spec);
   const item = {
     id: newId(doc), name: spec.name, x, y, w: spec.w, d: spec.d, rot: 0,
     color: spec.color || '#7aa2d6', flat: !!spec.flat,
+    h: spec.h != null ? spec.h : dflt.h, z: spec.z != null ? spec.z : dflt.z,
   };
+  if (spec.stairs) { item.stairs = true; if (spec.h == null) item.h = levelHeight(doc); }
   doc.items.push(item);
   return item;
 }
@@ -39,14 +60,34 @@ export function addOpening(doc, wallId, pos, type) {
   return o;
 }
 
+export function levelHeight(doc) {
+  const l = doc.levels && doc.levels[doc.level];
+  return l && l.height > 0 ? l.height : DEFAULT_LEVEL_HEIGHT;
+}
+
+export function addDim(doc, a, b, off = 40) {
+  const dim = { id: newId(doc), a: [a[0], a[1]], b: [b[0], b[1]], off };
+  doc.dims.push(dim);
+  return dim;
+}
+
+export function addRoom(doc, seed, name) {
+  const room = { id: newId(doc), name: name || 'Room ' + (doc.rooms.length + 1), seed: [seed[0], seed[1]], color: '#e9dcc3', tex: 'none' };
+  doc.rooms.push(room);
+  return room;
+}
+
 export function getById(doc, id) {
-  return doc.walls.find((x) => x.id === id) || doc.openings.find((x) => x.id === id) || doc.items.find((x) => x.id === id) || null;
+  return doc.walls.find((x) => x.id === id) || doc.openings.find((x) => x.id === id) || doc.items.find((x) => x.id === id)
+    || (doc.dims || []).find((x) => x.id === id) || (doc.rooms || []).find((x) => x.id === id) || null;
 }
 
 export function kindOf(doc, id) {
   if (doc.walls.some((x) => x.id === id)) return 'wall';
   if (doc.openings.some((x) => x.id === id)) return 'opening';
   if (doc.items.some((x) => x.id === id)) return 'item';
+  if ((doc.dims || []).some((x) => x.id === id)) return 'dim';
+  if ((doc.rooms || []).some((x) => x.id === id)) return 'room';
   return null;
 }
 
@@ -59,6 +100,10 @@ export function removeById(doc, id) {
     doc.openings = doc.openings.filter((x) => x.id !== id);
   } else if (k === 'item') {
     doc.items = doc.items.filter((x) => x.id !== id);
+  } else if (k === 'dim') {
+    doc.dims = doc.dims.filter((x) => x.id !== id);
+  } else if (k === 'room') {
+    doc.rooms = doc.rooms.filter((x) => x.id !== id);
   }
 }
 
@@ -158,7 +203,10 @@ export function fromJSON(text) {
   if (!d || !Array.isArray(d.walls) || !Array.isArray(d.items) || !Array.isArray(d.openings)) {
     throw new Error('Not a Floorplanner file');
   }
-  d.nextId = d.nextId || 1 + Math.max(0, ...[...d.walls, ...d.items, ...d.openings].map((x) => x.id || 0));
+  ensureStructure(d);
+  const every = [...d.walls, ...d.items, ...d.openings, ...d.dims, ...d.rooms];
+  for (const l of d.levels) if (l.data) every.push(...l.data.walls, ...l.data.items, ...l.data.openings, ...(l.data.dims || []), ...(l.data.rooms || []));
+  d.nextId = d.nextId || 1 + Math.max(0, ...every.map((x) => x.id || 0));
   d.name = d.name || 'Untitled';
   return d;
 }

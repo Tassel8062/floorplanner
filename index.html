@@ -21,6 +21,16 @@
         <button data-tool="wall" title="Draw walls (W)">Wall <kbd>W</kbd></button>
         <button data-tool="door" title="Place doors (D)">Door <kbd>D</kbd></button>
         <button data-tool="window" title="Place windows (N)">Window <kbd>N</kbd></button>
+        <button data-tool="room" title="Click inside walls to make a room (O)">Room <kbd>O</kbd></button>
+        <button data-tool="dim" title="Measure: click two points (M)">Measure <kbd>M</kbd></button>
+      </div>
+      <div class="group" id="level-group">
+        <select id="level-sel" title="Level (floor)"></select>
+        <button data-act="level-add" title="Add a level above">+ Level</button>
+      </div>
+      <div class="group" id="view-group">
+        <button data-view="2d" class="active" title="2D plan">2D</button>
+        <button data-view="3d" title="3D view and walkthrough">3D</button>
       </div>
       <div class="group">
         <button data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
@@ -30,6 +40,16 @@
         <button data-act="fit" title="Fit plan to window (Home)">Fit</button>
         <button data-act="dims" class="toggle" title="Show wall lengths (L)">Lengths</button>
         <button data-act="snap" class="toggle" title="Snap to grid and walls (G)">Snap</button>
+      </div>
+      <div class="group menu">
+        <button id="exp-btn" title="Export the plan">Export ▾</button>
+        <div id="exp-menu" hidden>
+          <button data-exp="png">Image (PNG)</button>
+          <button data-exp="svg">Vector (SVG)</button>
+          <button data-exp="pdf">Print (PDF)</button>
+          <button data-exp="csv">Schedule (CSV)</button>
+        </div>
+        <button data-act="schedule" title="Room areas and furniture list">Schedule</button>
       </div>
       <div id="docname"></div>
     </header>
@@ -49,6 +69,15 @@
       </aside>
       <section id="stage">
         <canvas id="canvas"></canvas>
+        <div id="v3d" hidden></div>
+        <div id="v3d-bar" hidden>
+          <button data-m3="orbit" class="active">Orbit</button>
+          <button data-m3="walk" title="Drag to look, W A S D to move, Shift to run">Walk</button>
+          <label><input type="checkbox" id="v3d-ceil"> Ceilings</label>
+          <label><input type="checkbox" id="v3d-roof"> Roof</label>
+          <label>Levels <select id="v3d-lvl"></select></label>
+          <button id="v3d-shot" title="Save the current view as an image">Snapshot</button>
+        </div>
         <div id="empty">
           <h2>Start your floorplan</h2>
           <p>Pick <b>Wall</b>, click to place corners, and type a length (for example <code>3.8m</code> or <code>380</code>) then press Enter for exact sizes. Press Esc to stop.</p>
@@ -57,6 +86,7 @@
       </section>
       <aside id="props"></aside>
     </main>
+    <div id="modal" hidden><div id="modal-card"><button id="modal-x" title="Close">×</button><div id="modal-body"></div></div></div>
     <footer id="status"><span id="hint"></span><span id="coords"></span></footer>
   </div>
   <script type="module" src="/src/main.js"></script>

@@ -27,18 +27,36 @@ export async function openFile() {
 }
 
 // Returns the path that was written, or null if the user cancelled.
-export async function saveFile(text, suggestedName, existingPath) {
+export async function saveFile(text, suggestedName, existingPath, filters = FILTERS, mime = 'application/json') {
   if (isTauri()) {
     const { save } = await import('@tauri-apps/plugin-dialog');
     const { writeTextFile } = await import('@tauri-apps/plugin-fs');
-    const path = existingPath || (await save({ defaultPath: suggestedName, filters: FILTERS }));
+    const path = existingPath || (await save({ defaultPath: suggestedName, filters }));
     if (!path) return null;
     await writeTextFile(path, text);
     return path;
   }
-  const blob = new Blob([text], { type: 'application/json' });
+  const blob = new Blob([text], { type: mime });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
+  a.download = suggestedName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return suggestedName;
+}
+
+// Write binary data (PNG, PDF). Returns the path or file name, or null if cancelled.
+export async function saveBinary(bytes, suggestedName, filters, mime = 'application/octet-stream') {
+  if (isTauri()) {
+    const { save } = await import('@tauri-apps/plugin-dialog');
+    const { writeFile } = await import('@tauri-apps/plugin-fs');
+    const path = await save({ defaultPath: suggestedName, filters });
+    if (!path) return null;
+    await writeFile(path, bytes);
+    return path;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: mime }));
   a.download = suggestedName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
